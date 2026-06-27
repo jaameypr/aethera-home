@@ -129,10 +129,10 @@ const BgLifecycle = memo(function BgLifecycle() {
 });
 
 const CONSOLE_LINES = [
-  { text: '$ ./run.sh up', color: '#D4D4D8' },
-  { text: 'Starting aethera and mongo...', color: '#71717A' },
-  { text: '[compose] ✓  aethera-db  started', color: '#22C55E' },
-  { text: '[compose] ✓  aethera     started', color: '#22C55E' },
+  { text: '$ curl -fsSL …/install.sh | bash', color: '#D4D4D8' },
+  { text: 'Pulling ghcr.io/jaameypr/aethera-next...', color: '#71717A' },
+  { text: '[compose] ✓  aethera-mongo  started', color: '#22C55E' },
+  { text: '[compose] ✓  aethera-app    started', color: '#22C55E' },
   { text: 'Panel ready → http://localhost:3000', color: '#7C3AED' },
   { text: '> Server "survival" starting...', color: '#71717A' },
   { text: '> Done (2.4s)! TPS: 19.8  MSPT: 3.1', color: '#22C55E' },

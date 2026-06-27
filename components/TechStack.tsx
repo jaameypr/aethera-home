@@ -9,7 +9,16 @@ const stack = [
   "Vitest",
 ];
 
-const mcRuntimes = ["Vanilla", "Paper", "Spigot", "Fabric", "Forge", "Purpur"];
+const mcRuntimes = [
+  "Vanilla",
+  "Paper",
+  "Spigot",
+  "Purpur",
+  "Fabric",
+  "Forge",
+  "NeoForge",
+  "Quilt",
+];
 
 export default function TechStack() {
   return (

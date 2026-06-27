@@ -31,7 +31,7 @@ export default function ImprintPage() {
 
           <div>
             <h2 className="text-xs uppercase tracking-widest font-semibold text-[#52525B] mb-3">
-              Angaben gemäß § 5 TMG
+              Angaben gemäß § 5 DDG
             </h2>
             <p className="text-[#D4D4D8]">{name}</p>
             {careOf && <p>{careOf}</p>}
@@ -61,8 +61,8 @@ export default function ImprintPage() {
               Haftung für Inhalte
             </h2>
             <p>
-              Als Diensteanbieter sind wir gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen
-              Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir
+              Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen
+              Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir
               jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu
               überwachen.
             </p>

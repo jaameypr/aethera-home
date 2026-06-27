@@ -3,8 +3,8 @@ const steps = [
     number: "01",
     title: "Deploy in seconds",
     description:
-      "Clone the repo and run ./run.sh up. The script handles everything automatically — generates secrets, creates data directories, waits for MongoDB, and starts the full stack. A first-run setup wizard walks you through creating the admin account.",
-    code: "./run.sh up",
+      "Run one installer command. It pulls the pre-built image from GHCR, generates secrets, creates data directories, and starts the full stack — no clone, no build. A first-run setup wizard walks you through creating the admin account.",
+    code: "curl -fsSL …/install.sh | bash",
   },
   {
     number: "02",
