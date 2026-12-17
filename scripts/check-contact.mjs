@@ -108,7 +108,20 @@ const BASE_ENV = {
   PRIVACY_PROXY: "",
   PRIVACY_MAIL: "",
   PRIVACY_LOG_DAYS: "",
+  PRIVACY_TRANSFER: "",
 };
+
+/** What only the operator knows, made up. */
+const PRIVACY = {
+  PRIVACY_HOSTER: "Beispiel Hosting GmbH, Musterstadt",
+  PRIVACY_PROXY: "Beispiel-CDN (Beispiel Inc., USA)",
+  PRIVACY_MAIL: "Beispiel Mail GmbH, Musterstadt",
+  PRIVACY_LOG_DAYS: "7",
+  PRIVACY_TRANSFER:
+    "Der Dienst Beispiel-CDN wird von einem Unternehmen mit Sitz in den USA betrieben. Die Übermittlung dorthin stützt sich auf den Angemessenheitsbeschluss der EU-Kommission, unter dem der Anbieter zertifiziert ist.",
+};
+/** A piece of each sentence those settings bring to the privacy page. */
+const PRIVACY_SENTENCES = ["des Anbieters Beispiel Hosting", "der Dienst Beispiel-CDN", "beim Anbieter Beispiel Mail", "nach 7 Tagen", "außerhalb der EU", "Angemessenheitsbeschluss"];
 
 async function startSite(overrides = {}, trustCertificate = true) {
   await stopSite();
@@ -203,12 +216,7 @@ const smtp = await mailServer(SMTP, { tls: true });
 const smtpPlain = await mailServer(SMTP_PLAIN, { tls: false });
 
 if (SERVE) {
-  await startSite({
-    PRIVACY_HOSTER: "Beispiel Hosting GmbH, Musterstadt",
-    PRIVACY_PROXY: "Beispiel-CDN (Beispiel Inc., USA)",
-    PRIVACY_MAIL: "Beispiel Mail GmbH, Musterstadt",
-    PRIVACY_LOG_DAYS: "7",
-  });
+  await startSite(PRIVACY);
   console.log(`The site runs at ${ORIGIN} with example data. Mail stays on this machine. Stop with Ctrl+C.`);
   await new Promise((resolve) => process.once("SIGINT", resolve));
   await stopSite();
@@ -321,8 +329,13 @@ try {
   }
   check("everybody together: the 21st message of the hour does not go, from a new address either", refusedAt === 21 && passed === 11 && answer.html.includes("Too many messages"), `refused at ${refusedAt}, ${passed} more went`);
 
+  const bare = await (await fetch(`${ORIGIN}/privacy`)).text();
+  check("privacy page, settings empty: none of their sentences", !PRIVACY_SENTENCES.some((piece) => bare.includes(piece)), PRIVACY_SENTENCES.filter((piece) => bare.includes(piece)).join(", "));
+
   /* --- A stamp from before a restart -------------------------------- */
-  await startSite();
+  await startSite(PRIVACY);
+  const told = await (await fetch(`${ORIGIN}/privacy`)).text();
+  check("privacy page, settings given: host, proxy, mail provider, log days and transfer are said", PRIVACY_SENTENCES.every((piece) => told.includes(piece)), PRIVACY_SENTENCES.filter((piece) => !told.includes(piece)).join(", "));
   answer = await post(form, {});
   check("stamp from before a restart: not sent, asks to send again", answer.result === "failed" && answer.arrived === 0 && answer.html.includes("open for too long"), answer.result);
 

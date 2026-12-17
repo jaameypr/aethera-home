@@ -29,6 +29,7 @@ Everything the operator sets comes from the environment of the running server (`
 - `IMPRINT_*`: the imprint's name, address and e-mail address; `IMPRINT_PHONE` adds a phone line.
 - `CONTACT_SMTP_HOST`, `CONTACT_SMTP_PORT`, `CONTACT_SMTP_USER`, `CONTACT_SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`: the mail server for the contact form. Without all of them (`CONTACT_TO` falls back to `IMPRINT_EMAIL`) there is no form and no link to it.
 - `PRIVACY_HOSTER`, `PRIVACY_PROXY`, `PRIVACY_MAIL`, `PRIVACY_LOG_DAYS`: what the privacy page cannot know by itself. An empty one leaves its sentence out.
+- `PRIVACY_TRANSFER`: whole sentences, shown as given, if one of those sits outside the EU.
 
 ## The contact form
 

@@ -35,7 +35,7 @@ export default async function ContactPage() {
 
             <h1 className="title-2 mt-6">Contact</h1>
             <p className="mt-6 text-lead text-quiet">
-              Write to us here; the answer comes by e-mail. Questions about the panel itself are answered faster on{" "}
+              Write to us here; the answer comes by e-mail. Questions about the panel can also be asked on{" "}
               <a href={DISCORD_URL} className="text-link" rel="noopener noreferrer" target="_blank">
                 Discord
               </a>{" "}

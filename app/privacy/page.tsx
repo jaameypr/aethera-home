@@ -35,6 +35,11 @@ export default async function PrivacyPage() {
   const proxy = setting("PRIVACY_PROXY");
   const mail = setting("PRIVACY_MAIL");
   const logDays = Number.parseInt(setting("PRIVACY_LOG_DAYS"), 10);
+  /** Whole sentences, shown as given: where data leaves the EU and what that rests on. */
+  const transfer = setting("PRIVACY_TRANSFER")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const form = hasContactForm();
 
   return (
@@ -145,6 +150,17 @@ export default async function PrivacyPage() {
                     uns, sie länger aufzubewahren.
                   </p>
                 </section>
+
+                {transfer.length > 0 && (
+                  <section>
+                    <h2>Übermittlung in Länder außerhalb der EU</h2>
+                    {transfer.map((sentences, index) => (
+                      <p key={index} className={index > 0 ? "mt-3" : undefined}>
+                        {sentences}
+                      </p>
+                    ))}
+                  </section>
+                )}
 
                 <section>
                   <h2>Links zu GitHub und Discord</h2>
