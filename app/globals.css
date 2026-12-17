@@ -1608,6 +1608,76 @@
 }
 
 /* ---------------------------------------------------------------- */
+/* Contact form                                                     */
+/* ---------------------------------------------------------------- */
+.contact-form {
+  --wrong: #ff9d8a;
+  display: grid;
+  gap: 1.5rem;
+}
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+.field > label {
+  color: var(--ink);
+  font-weight: 600;
+}
+.field-hint {
+  color: var(--quiet);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+/* Square and plain. The edge is the ink at half strength: a field must be found without guessing. */
+.field-input {
+  width: 100%;
+  min-height: 3rem;
+  border: 2px solid color-mix(in srgb, var(--ink) 50%, var(--ground));
+  padding: 0.625rem 0.75rem;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  /* 16 px: smaller, and iOS zooms into the field. */
+  font-size: 1rem;
+  line-height: 1.5;
+}
+textarea.field-input {
+  min-height: 12rem;
+  resize: vertical;
+}
+.field-input[aria-invalid="true"] {
+  border-color: var(--wrong);
+}
+.field-error {
+  color: var(--wrong);
+  font-size: var(--text-small);
+}
+/* What became of the message: said in words, and marked at the side. */
+.form-note {
+  display: grid;
+  gap: 0.375rem;
+  border-left: 4px solid #ff9d8a;
+  padding: 0.875rem 1rem;
+  background: var(--raised);
+  color: var(--ink);
+}
+.form-note[data-kind="sent"] {
+  border-left-color: #56d97c;
+}
+/* A field for programs only. */
+.field-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-form .cube-btn:disabled {
+  filter: saturate(0.4);
+  cursor: progress;
+}
+
+/* ---------------------------------------------------------------- */
 /* Footer                                                           */
 /* ---------------------------------------------------------------- */
 .site-footer {

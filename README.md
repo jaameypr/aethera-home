@@ -22,7 +22,24 @@ npm run build
 
 Before writing code, read `AGENTS.md`: this Next.js is newer than most examples.
 
-The imprint reads its fields from the environment (see `.env.example`).
+## Settings
+
+Everything the operator sets comes from the environment of the running server (`.env`, see `.env.example`), read at each request, not at build time. The pages are therefore rendered by the server on demand.
+
+- `IMPRINT_*`: the imprint's name, address and e-mail address; `IMPRINT_PHONE` adds a phone line.
+- `CONTACT_SMTP_HOST`, `CONTACT_SMTP_PORT`, `CONTACT_SMTP_USER`, `CONTACT_SMTP_PASS`, `CONTACT_FROM`, `CONTACT_TO`: the mail server for the contact form. Without all of them (`CONTACT_TO` falls back to `IMPRINT_EMAIL`) there is no form and no link to it.
+- `PRIVACY_HOSTER`, `PRIVACY_PROXY`, `PRIVACY_MAIL`, `PRIVACY_LOG_DAYS`: what the privacy page cannot know by itself. An empty one leaves its sentence out.
+
+## The contact form
+
+`/contact` sends a message to the operator by SMTP (`lib/contact/`, `app/contact/`). It works without JavaScript.
+
+- The recipient and the sender are settings. What a visitor types becomes the text of the mail and its `Reply-To`, nothing else; there is no copy to the visitor.
+- The mail server must speak TLS with a certificate that checks out, or nothing is sent.
+- Lengths are limited, a line break outside the message is refused, and requests from other sites are not taken. A hidden field and a minimum time catch simple programs; three messages in ten minutes per address, twenty an hour and sixty a day for everybody together are the limit.
+- Nothing is stored, and the log gets no address, no text and no answer of the mail server. The form says "sent" only when the mail server took the message.
+
+`npm run build && npm run check:contact` tries all of this against a mail server that runs only on your machine; `npm run check:contact -- --serve` keeps the site up with example data to try the form by hand. Both need `openssl`.
 
 ## How it is built
 

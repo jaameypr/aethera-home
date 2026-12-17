@@ -1,5 +1,8 @@
 /** Addresses and the install command, in one place. */
 
+/** Where this page lives. */
+export const SITE_URL = "https://getaethera.de";
+
 export const GITHUB_URL = "https://github.com/jaameypr/aethera-next";
 export const GITHUB_HOME_URL = "https://github.com/jaameypr/aethera-home";
 export const DISCORD_URL = "https://discord.getaethera.de";

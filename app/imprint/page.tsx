@@ -1,18 +1,27 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
+import { hasContactForm } from "@/lib/contact/settings";
 
 export const metadata = {
   title: "Impressum — Aethera",
 };
 
-export default function ImprintPage() {
+export default async function ImprintPage() {
+  // The running server's settings, not those of a build.
+  await connection();
+
   const name = process.env.IMPRINT_NAME ?? "";
   const careOf = process.env.IMPRINT_CARE_OF ?? "";
   const street = process.env.IMPRINT_STREET ?? "";
   const city = process.env.IMPRINT_CITY ?? "";
   const country = process.env.IMPRINT_COUNTRY ?? "";
   const email = process.env.IMPRINT_EMAIL ?? "";
+  const phone = (process.env.IMPRINT_PHONE ?? "").trim();
+  /** What a phone dials: the digits, and a plus in front if there is one. */
+  const phoneNumber = phone.replace(/(?!^\+)\D/g, "");
+  const form = hasContactForm();
 
   return (
     <>
@@ -49,6 +58,23 @@ export default function ImprintPage() {
                     </p>
                   ) : (
                     <p>E-Mail: –</p>
+                  )}
+                  {phoneNumber && (
+                    <p>
+                      Telefon:{" "}
+                      <a href={`tel:${phoneNumber}`} className="text-link">
+                        {phone}
+                      </a>
+                    </p>
+                  )}
+                  {form && (
+                    <p>
+                      Kontaktformular:{" "}
+                      <Link href="/contact" className="text-link">
+                        Nachricht schreiben
+                      </Link>{" "}
+                      (Formular in englischer Sprache)
+                    </p>
                   )}
                 </section>
 

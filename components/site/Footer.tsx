@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Mark } from "@/components/pixel/sprites";
+import { hasContactForm } from "@/lib/contact/settings";
 import { DISCORD_URL, GITHUB_HOME_URL, GITHUB_URL } from "@/lib/site";
 
 const links = [
@@ -8,7 +10,11 @@ const links = [
   { label: "Source of this page", href: GITHUB_HOME_URL },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  // Whether there is a contact form is a setting of the running server, not of a build.
+  await connection();
+  const contact = hasContactForm();
+
   return (
     <footer className="layer layer-bedrock site-footer">
       <div className="wrap flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
@@ -31,6 +37,18 @@ export default function Footer() {
                 </a>
               </li>
             ))}
+            {contact && (
+              <li>
+                <Link href="/contact" className="footer-link">
+                  Contact
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link href="/privacy" className="footer-link">
+                Privacy
+              </Link>
+            </li>
             <li>
               <Link href="/imprint" className="footer-link">
                 Imprint
