@@ -162,6 +162,11 @@ const decode = (text) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 
+/** A page's text as a reader gets it: without the marks React leaves between two pieces of a sentence. */
+async function readText(path) {
+  return (await (await fetch(`${ORIGIN}${path}`)).text()).replaceAll("<!-- -->", "");
+}
+
 /** The form as a browser gets it: its hidden fields, the stamp among them. */
 async function openForm() {
   const response = await fetch(`${ORIGIN}/contact`);
@@ -329,12 +334,12 @@ try {
   }
   check("everybody together: the 21st message of the hour does not go, from a new address either", refusedAt === 21 && passed === 11 && answer.html.includes("Too many messages"), `refused at ${refusedAt}, ${passed} more went`);
 
-  const bare = await (await fetch(`${ORIGIN}/privacy`)).text();
+  const bare = await readText("/privacy");
   check("privacy page, settings empty: none of their sentences", !PRIVACY_SENTENCES.some((piece) => bare.includes(piece)), PRIVACY_SENTENCES.filter((piece) => bare.includes(piece)).join(", "));
 
   /* --- A stamp from before a restart -------------------------------- */
   await startSite(PRIVACY);
-  const told = await (await fetch(`${ORIGIN}/privacy`)).text();
+  const told = await readText("/privacy");
   check("privacy page, settings given: host, proxy, mail provider, log days and transfer are said", PRIVACY_SENTENCES.every((piece) => told.includes(piece)), PRIVACY_SENTENCES.filter((piece) => !told.includes(piece)).join(", "));
   answer = await post(form, {});
   check("stamp from before a restart: not sent, asks to send again", answer.result === "failed" && answer.arrived === 0 && answer.html.includes("open for too long"), answer.result);
