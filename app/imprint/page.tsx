@@ -1,6 +1,6 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import Link from "next/link";
+import Footer from "@/components/site/Footer";
+import Header from "@/components/site/Header";
 
 export const metadata = {
   title: "Impressum — Aethera",
@@ -15,74 +15,67 @@ export default function ImprintPage() {
   const email = process.env.IMPRINT_EMAIL ?? "";
 
   return (
-    <main className="min-h-screen bg-[#09090B]">
-      <Navbar />
-      <section className="max-w-2xl mx-auto px-6 pt-36 pb-24">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#71717A] hover:text-[#D4D4D8] transition-colors mb-10"
-        >
-          ← Back
-        </Link>
+    <>
+      <Header />
+      <main id="content" className="layer layer-stone min-h-[70vh]">
+        <div className="wrap py-section">
+          <div className="max-w-(--container-prose)">
+            <Link href="/" className="text-link inline-flex min-h-11 items-center">
+              ← Back
+            </Link>
 
-        <h1 className="text-3xl font-bold text-[#D4D4D8] mb-10">Impressum</h1>
+            {/* The imprint is German, as the law it answers to. */}
+            <div lang="de">
+              <h1 className="title-2 mt-6">Impressum</h1>
 
-        <div className="space-y-8 text-sm text-[#71717A] leading-relaxed">
+              <div className="imprint mt-10">
+                <section>
+                  <h2>Angaben gemäß § 5 DDG</h2>
+                  <p className="text-ink">{name}</p>
+                  {careOf && <p>{careOf}</p>}
+                  <p>{street}</p>
+                  <p>{city}</p>
+                  {country && <p>{country}</p>}
+                </section>
 
-          <div>
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-[#52525B] mb-3">
-              Angaben gemäß § 5 DDG
-            </h2>
-            <p className="text-[#D4D4D8]">{name}</p>
-            {careOf && <p>{careOf}</p>}
-            <p>{street}</p>
-            <p>{city}</p>
-            {country && <p>{country}</p>}
+                <section>
+                  <h2>Kontakt</h2>
+                  {email ? (
+                    <p>
+                      E-Mail:{" "}
+                      <a href={`mailto:${email}`} className="text-link">
+                        {email}
+                      </a>
+                    </p>
+                  ) : (
+                    <p>E-Mail: –</p>
+                  )}
+                </section>
+
+                <section>
+                  <h2>Haftung für Inhalte</h2>
+                  <p>
+                    Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den
+                    allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir jedoch nicht verpflichtet,
+                    übermittelte oder gespeicherte fremde Informationen zu überwachen.
+                  </p>
+                </section>
+
+                <section>
+                  <h2>Haftung für Links</h2>
+                  <p>
+                    Diese Website enthält Links zu externen Websites Dritter (z. B. GitHub, Discord), auf deren
+                    Inhalte wir keinen Einfluss haben. Deshalb übernehmen wir für diese fremden Inhalte keine Gewähr.
+                    Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber
+                    verantwortlich.
+                  </p>
+                </section>
+              </div>
+            </div>
           </div>
-
-          <div>
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-[#52525B] mb-3">
-              Kontakt
-            </h2>
-            {email ? (
-              <p>
-                E-Mail:{" "}
-                <a href={`mailto:${email}`} className="text-[#7C3AED] hover:underline">
-                  {email}
-                </a>
-              </p>
-            ) : (
-              <p>E-Mail: –</p>
-            )}
-          </div>
-
-          <div>
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-[#52525B] mb-3">
-              Haftung für Inhalte
-            </h2>
-            <p>
-              Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen
-              Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir
-              jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu
-              überwachen.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-[#52525B] mb-3">
-              Haftung für Links
-            </h2>
-            <p>
-              Diese Website enthält Links zu externen Websites Dritter (z. B. GitHub, Discord), auf
-              deren Inhalte wir keinen Einfluss haben. Deshalb übernehmen wir für diese fremden
-              Inhalte keine Gewähr. Für die Inhalte der verlinkten Seiten ist stets der jeweilige
-              Anbieter oder Betreiber verantwortlich.
-            </p>
-          </div>
-
         </div>
-      </section>
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

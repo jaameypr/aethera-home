@@ -1,35 +1,1386 @@
 @import "tailwindcss";
 
-:root {
-  --background: #09090B;
-  --foreground: #F4F4F5;
+/* ------------------------------------------------------------------ *
+ * Aethera homepage: "dig down"
+ * ------------------------------------------------------------------ *
+ * The page is a cross-section of a world. It starts in daylight and
+ * gets darker with every layer, down to bedrock.
+ *
+ *   the world     pixel art: blocky, flat tones, hard edges, moves in
+ *                 whole pixels. Everything the page itself is made of.
+ *   the product   pieces of the panel's interface, rebuilt as they
+ *                 look there: soft corners, its own colours (`.pane`).
+ *
+ * One art pixel is `--px` wide. Sizes of pixel art are multiples of it.
+ * ------------------------------------------------------------------ */
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-pixel: var(--font-jersey), var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type: few sizes, clear steps. The two headline sizes are `.title-1` and
+     `.title-2` below: they step, so that the pixels of their face stay whole. */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+
+  --container-page: 76rem;
+  --container-prose: 40rem;
+  --spacing-section: clamp(4.5rem, 2.75rem + 6vw, 8rem);
+
+  /* The interface answers softly; no overshoot. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Colours that every layer sets anew. "inline": a utility such as
+   `text-quiet` reads the layer's own value where it is used, not the
+   (empty) one at the root. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-signal: var(--signal);
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+:root {
+  --px: 4px;
+
+  --dur-micro: 150ms;
+  --dur-ui: 300ms;
+  --dur-reveal: 600ms;
+
+  --signal: #58c96b;
+  --signal-light: #86e08f;
+  --signal-edge: #2c8040;
+  --on-signal: #0a1d0f;
+  --signal-text: #56d97c;
+
+  /* Sky, lighter towards the horizon. */
+  --sky-1: #6fb1ea;
+  --sky-2: #86c0ee;
+  --sky-3: #a3d2f4;
+  --sky-4: #c3e3f8;
+
+  /* Bedrock: also what shows when the page is pulled past its ends. */
+  --bedrock: #0b0c10;
 }
 
-/* FeatureScroll background animations */
-@keyframes featureFloat {
-  from { transform: translateY(0px); }
-  to   { transform: translateY(-14px); }
+/* ---------------------------------------------------------------- */
+/* Layers: each sets the ground and the colours that read on it     */
+/* ---------------------------------------------------------------- */
+.layer {
+  background-color: var(--ground);
+  color: var(--ink);
 }
 
-@keyframes powerPulse {
-  0%, 100% { opacity: 0.3; }
-  50%       { opacity: 1;   }
+.layer-sky {
+  --ground: var(--sky-2);
+  --ink: #0f1b2d;
+  --quiet: #24364f;
+  --line: rgb(15 27 45 / 0.22);
+  --link: #0f1b2d;
+  --plain: #ffffff;
+  --plain-light: #ffffff;
+  --plain-edge: #7fa3c4;
+  --on-plain: #0f1b2d;
+  --focus: #0f1b2d;
 }
 
-@keyframes barScaleLoop {
-  0%        { transform: scaleX(0);    }
-  55%, 70%  { transform: scaleX(1);    }
-  95%, 100% { transform: scaleX(0);    }
+.layer-soil {
+  --ground: #2b2018;
+  --ink: #f2eadd;
+  --quiet: #cdbda6;
+  --line: rgb(242 234 221 / 0.16);
+  --raised: #3a2c21;
+}
+
+.layer-stone {
+  --ground: #25272c;
+  --ink: #eceef2;
+  --quiet: #aab0bc;
+  --line: rgb(236 238 242 / 0.14);
+  --raised: #31343b;
+}
+
+.layer-stone-deep {
+  --ground: #1e2025;
+  --ink: #eceef2;
+  --quiet: #a6adb9;
+  --line: rgb(236 238 242 / 0.13);
+  --raised: #2a2d34;
+}
+
+.layer-deepslate {
+  --ground: #171920;
+  --ink: #e9ecf3;
+  --quiet: #a2a9b8;
+  --line: rgb(233 236 243 / 0.13);
+  --raised: #22252e;
+}
+
+.layer-deep {
+  --ground: #12131a;
+  --ink: #e9ecf3;
+  --quiet: #9fa6b6;
+  --line: rgb(233 236 243 / 0.12);
+  --raised: #1d1f29;
+}
+
+.layer-bedrock {
+  --ground: var(--bedrock);
+  --ink: #e9ecf3;
+  --quiet: #9ba2b2;
+  --line: rgb(233 236 243 / 0.12);
+  --raised: #181a22;
+}
+
+/* What every layer below the surface shares. */
+.layer-soil,
+.layer-stone,
+.layer-stone-deep,
+.layer-deepslate,
+.layer-deep,
+.layer-bedrock {
+  --link: var(--signal-text);
+  --plain: #3b3f48;
+  --plain-light: #4b505b;
+  --plain-edge: #0b0c10;
+  --on-plain: #f1f3f7;
+  --focus: var(--signal-text);
+}
+
+/* ---------------------------------------------------------------- */
+/* Base                                                             */
+/* ---------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--bedrock);
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--signal-text));
+    outline-offset: 3px;
+  }
+
+  /* Anchors land below the header, softly unless less motion is wanted. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Headlines. Jersey 10 is drawn ten pixels high: at 40, 60 and 80 px one of
+   its pixels is 4, 6 and 8 px, whole numbers, and never a blurred fraction. */
+.title-1 {
+  font-size: 2.5rem;
+  line-height: 0.95;
+  @media (width >= 40rem) {
+    font-size: 3.75rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 5rem;
+  }
+}
+
+.title-2 {
+  font-size: 1.875rem;
+  line-height: 1;
+  @media (width >= 40rem) {
+    font-size: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.125rem;
+  }
+}
+
+/* The page's column. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* A link in running text: underlined, in the layer's link colour. */
+@utility text-link {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.625rem 1rem;
+  background: #ffffff;
+  color: #0f1b2d;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Pixel art                                                        */
+/* ---------------------------------------------------------------- */
+.pixel-art {
+  display: block;
+  flex: none;
+  width: calc(var(--art-w) * var(--px));
+  height: calc(var(--art-h) * var(--px));
+  overflow: visible;
+}
+
+/* A strip of computed ground, repeated across the full width. */
+.seam {
+  height: calc(var(--tile-h) * var(--px));
+  background-repeat: repeat-x;
+  background-position: center top;
+  background-size: calc(var(--tile-w) * var(--px)) calc(var(--tile-h) * var(--px));
+  image-rendering: pixelated;
+}
+
+/* ---------------------------------------------------------------- */
+/* Blocks: the page's own buttons and boxes                         */
+/* Square, corners notched by one pixel, a hard lower edge. The     */
+/* notches are what the four bars leave open: the box itself stays  */
+/* a rectangle, so its focus ring is one too.                       */
+/* ---------------------------------------------------------------- */
+.cube {
+  --fill: var(--raised);
+  --fill-light: var(--fill);
+  --edge: rgb(0 0 0 / 0.45);
+  position: relative;
+  margin: var(--px) var(--px) calc(var(--px) * 2);
+  background: var(--fill);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--fill-light),
+    calc(var(--px) * -1) 0 0 0 var(--fill),
+    var(--px) 0 0 0 var(--fill),
+    0 var(--px) 0 0 var(--fill),
+    0 calc(var(--px) * 2) 0 0 var(--edge);
+}
+
+.cube-btn {
+  --fill: var(--signal);
+  --fill-light: var(--signal-light);
+  --edge: var(--signal-edge);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: var(--px) var(--px) calc(var(--px) * 2);
+  padding: 0.5rem 1.25rem;
+  background: var(--fill);
+  color: var(--on-signal);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--fill-light),
+    calc(var(--px) * -1) 0 0 0 var(--fill),
+    var(--px) 0 0 0 var(--fill),
+    0 var(--px) 0 0 var(--fill),
+    0 calc(var(--px) * 2) 0 0 var(--edge);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.cube-btn:focus-visible {
+  outline-offset: calc(var(--px) + 3px);
+}
+
+.cube-btn[data-tone="plain"] {
+  --fill: var(--plain);
+  --fill-light: var(--plain-light);
+  --edge: var(--plain-edge);
+  color: var(--on-plain);
+}
+
+@media (hover: hover) {
+  .cube-btn:hover {
+    --fill: var(--signal-light);
+  }
+  .cube-btn[data-tone="plain"]:hover {
+    --fill: var(--plain-light);
+  }
+}
+
+/* Pressed: the block goes down onto its edge, in one step. */
+.cube-btn:active {
+  translate: 0 var(--px);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--fill-light),
+    calc(var(--px) * -1) 0 0 0 var(--fill),
+    var(--px) 0 0 0 var(--fill),
+    0 var(--px) 0 0 var(--fill);
+}
+
+.cube-btn[data-size="small"] {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Header                                                           */
+/* ---------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bedrock);
+  color: #eceef2;
+  box-shadow: 0 var(--px) 0 0 rgb(0 0 0 / 0.28);
+  --link: #eceef2;
+  --focus: var(--signal-text);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  color: #c3c8d2;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.nav-link:hover {
+  color: #ffffff;
+}
+/* Shown only where the bar has the room for it. */
+@media (width < 22.5rem) {
+  .nav-link[data-roomy] {
+    display: none;
+  }
+}
+
+/* The Y level, as the game's debug screen shows one: it counts down from
+   the sky to bedrock with the scroll. A number, set by CSS alone; where
+   scroll timelines are missing it is not shown. */
+@property --y-level {
+  syntax: "<integer>";
+  initial-value: 120;
+  inherits: false;
+}
+
+.y-level {
+  display: none;
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #8f96a6;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (width >= 48rem) {
+    .y-level {
+      display: block;
+      min-width: 4.5ch;
+      counter-reset: y var(--y-level);
+      animation: y-level linear both;
+      animation-timeline: scroll(root);
+    }
+    .y-level::after {
+      content: "Y " counter(y);
+    }
+  }
+}
+
+@keyframes y-level {
+  from {
+    --y-level: 120;
+  }
+  to {
+    --y-level: -64;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero: the sky and the surface                                    */
+/* ---------------------------------------------------------------- */
+.hero {
+  position: relative;
+  overflow: clip;
+  /* The sky's bands are set by the section itself (Hero.tsx). What is far
+     away is drawn coarser: sun and clouds use two art pixels for one from
+     640 px on. */
+  --sky-px: var(--px);
+  image-rendering: pixelated;
+  @media (width >= 40rem) {
+    --sky-px: calc(var(--px) * 2);
+  }
+}
+
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-sky > * {
+  position: absolute;
+  --px: var(--sky-px);
+}
+
+/* Clouds slide sideways while the page goes down: in whole pixels, tied
+   to the scroll, never by themselves. `--drift` is the way in art pixels. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cloud {
+      animation: cloud-drift steps(24) both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 960px;
+    }
+  }
+}
+
+@keyframes cloud-drift {
+  to {
+    translate: calc(var(--drift, 24) * var(--px)) 0;
+  }
+}
+
+.hero-ground {
+  position: relative;
+  pointer-events: none;
+}
+
+/* Things that stand on the grass: their feet on the first row of it. */
+.hero-ground .stands {
+  position: absolute;
+  bottom: calc(100% - var(--grass-top) * var(--ground-px) - var(--sink, 0) * var(--px));
+}
+
+/* The hero's words come in the order they are read. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.enter {
+  animation: enter var(--dur-reveal) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 100ms);
+}
+
+/* ---------------------------------------------------------------- */
+/* The sheep (as in the panel's notification): two hops, in whole   */
+/* art pixels, held until the next keyframe.                        */
+/* ---------------------------------------------------------------- */
+.sheep-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hop] .sheep-body {
+    animation: sheep-hop 1s step-end both;
+  }
+  [data-hop] .sheep-shadow {
+    animation: sheep-shadow 1s step-end both;
+  }
+}
+
+@keyframes sheep-hop {
+  0%,
+  42%,
+  92%,
+  100% {
+    transform: translateY(0);
+  }
+  6%,
+  36%,
+  56%,
+  86% {
+    transform: translateY(-1px);
+  }
+  12%,
+  30%,
+  62%,
+  80% {
+    transform: translateY(-2px);
+  }
+  18%,
+  68% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sheep-shadow {
+  0%,
+  42%,
+  92%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.25;
+  }
+  6%,
+  36%,
+  56%,
+  86% {
+    transform: scaleX(0.75);
+    opacity: 0.2;
+  }
+  12%,
+  62% {
+    transform: scaleX(0.5);
+    opacity: 0.15;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* The command                                                      */
+/* ---------------------------------------------------------------- */
+.command {
+  --fill: #0e1320;
+  --fill-light: #1b2236;
+  --edge: rgb(9 20 38 / 0.4);
+  color: #e6ebf5;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* On the darkest ground the box needs a lighter fill to stand out. */
+.layer-bedrock .command {
+  --fill: #151a27;
+  --fill-light: #232a3d;
+  --edge: #000000;
+}
+
+.command code {
+  /* A long address breaks where it must; the button copies it whole. */
+  overflow-wrap: anywhere;
+}
+
+.command-prompt {
+  color: var(--signal-text);
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Panes: the panel's interface, rebuilt                            */
+/* ---------------------------------------------------------------- */
+.pane {
+  border: 1px solid var(--pane-line);
+  border-radius: 0.875rem;
+  background: var(--pane-ground);
+  color: var(--pane-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  box-shadow: var(--pane-shadow);
+  --focus: var(--pane-brand);
+}
+
+.pane[data-theme="light"] {
+  --pane-ground: #ffffff;
+  --pane-ink: #0d1424;
+  --pane-quiet: #556079;
+  --pane-line: rgb(15 23 42 / 0.1);
+  --pane-fill: rgb(15 23 42 / 0.05);
+  --pane-brand: #036b4c;
+  --pane-brand-fill: rgb(16 185 129 / 0.16);
+  --pane-warn: #a14807;
+  --pane-warn-fill: rgb(245 158 11 / 0.18);
+  --pane-shadow: 0 14px 32px -10px rgb(30 41 82 / 0.28), 0 4px 10px -4px rgb(30 41 82 / 0.12);
+}
+
+.pane[data-theme="dark"] {
+  --pane-ground: #121829;
+  --pane-ink: #eef2fb;
+  --pane-quiet: #9ba6bd;
+  --pane-line: rgb(255 255 255 / 0.1);
+  --pane-fill: rgb(255 255 255 / 0.06);
+  --pane-well: #05070f;
+  --pane-brand: #34d399;
+  --pane-brand-fill: rgb(52 211 153 / 0.16);
+  --pane-warn: #fbbf24;
+  --pane-warn-fill: rgb(251 191 36 / 0.15);
+  --pane-danger: #fb7185;
+  --pane-danger-fill: rgb(251 113 133 / 0.15);
+  --pane-shadow: 0 16px 36px -10px rgb(0 0 0 / 0.6), 0 4px 10px -4px rgb(0 0 0 / 0.45);
+}
+
+.pane-quiet {
+  color: var(--pane-quiet);
+}
+
+/* The panel's status badge: a dot and a word. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--pane-fill);
+  color: var(--pane-quiet);
+}
+.status::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+.status[data-state="running"] {
+  background: var(--pane-brand-fill);
+  color: var(--pane-brand);
+}
+.status[data-state="starting"],
+.status[data-state="stopping"] {
+  background: var(--pane-warn-fill);
+  color: var(--pane-warn);
+}
+
+/* ---------------------------------------------------------------- */
+/* Facts: a term and what is true of it, in a short list            */
+/* ---------------------------------------------------------------- */
+.facts {
+  display: grid;
+  gap: 1.25rem;
+}
+.facts > div {
+  padding-left: 1rem;
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--line);
+  margin-left: var(--px);
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  margin-top: 0.125rem;
+  color: var(--quiet);
+}
+
+/* ---------------------------------------------------------------- */
+/* Setup: the terminal and the three steps                          */
+/* ---------------------------------------------------------------- */
+.terminal {
+  --fill: #0d0f15;
+  --fill-light: #1a1d27;
+  --edge: rgb(0 0 0 / 0.5);
+  padding: 1rem;
+  color: #dfe4ee;
+  @media (width >= 40rem) {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.terminal-lines {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  /* Long lines fold on a narrow screen instead of running out of it; the
+     spaces at a fold hang over the edge and are cut there. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  tab-size: 2;
+}
+
+/* Where a line folds, the rest of it is set in. */
+.terminal-line {
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* A line that the playback has not reached keeps its room, so that nothing
+   below it moves; it is only not painted yet. */
+.terminal-line:not([data-shown]) {
+  visibility: hidden;
+}
+
+.step-number {
+  --fill: var(--raised);
+  --edge: rgb(0 0 0 / 0.4);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--quiet);
+  font-family: var(--font-pixel);
+  font-size: 1.875rem;
+  line-height: 1;
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
+}
+.step-number[data-reached] {
+  --fill: var(--signal);
+  --fill-light: var(--signal-light);
+  --edge: var(--signal-edge);
+  color: var(--on-signal);
+}
+
+/* ---------------------------------------------------------------- */
+/* Servers: the wizard's type picker                                */
+/* ---------------------------------------------------------------- */
+.type-option {
+  display: block;
+  border: 1px solid var(--pane-line);
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+@media (hover: hover) {
+  .type-option:hover {
+    background: var(--pane-fill);
+  }
+}
+.type-option:has(:checked) {
+  border-color: var(--pane-brand);
+  background: var(--pane-brand-fill);
+}
+.type-option:has(:focus-visible) {
+  outline: 2px solid var(--pane-brand);
+  outline-offset: 2px;
+}
+
+.type-badge {
+  border-radius: 999px;
+  padding: 0.0625rem 0.5rem;
+  background: var(--pane-brand-fill);
+  color: var(--pane-brand);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.type-next {
+  border-top: 1px solid var(--pane-line);
+  padding-top: 0.875rem;
+  /* Room for the longest of the three, so that the pane keeps its height. */
+  min-height: 4.75rem;
+}
+.type-next > p {
+  display: none;
+}
+.type-picker:has([data-kind="plain"]:checked) .type-next > [data-for="plain"],
+.type-picker:has([data-kind="loader"]:checked) .type-next > [data-for="loader"],
+.type-picker:has([data-kind="pack"]:checked) .type-next > [data-for="pack"] {
+  display: block;
+}
+
+/* Without :has() the choice cannot be read: show every answer instead. */
+@supports not selector(:has(*)) {
+  .type-next > p {
+    display: block;
+    margin-top: 0.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Small parts of the page's own                                    */
+/* ---------------------------------------------------------------- */
+/* A line across a layer, one art pixel thick: two topics, one ground. */
+.rule {
+  height: var(--px);
+  background: var(--line);
+}
+
+.code {
+  padding: 0.0625rem 0.375rem;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* ---------------------------------------------------------------- */
+/* Inside panes: the panel's controls                               */
+/* ---------------------------------------------------------------- */
+.pane[data-theme="dark"] {
+  --pane-on-brand: #03150e;
+}
+.pane[data-theme="light"] {
+  --pane-on-brand: #ffffff;
+}
+
+.pane-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  padding: 0.375rem 1rem;
+  background: var(--pane-brand);
+  color: var(--pane-on-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+.pane-btn[data-tone="quiet"] {
+  background: var(--pane-fill);
+  color: var(--pane-ink);
+}
+.pane-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (hover: hover) {
+  .pane-btn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--pane-brand) 86%, white);
+  }
+  .pane-btn[data-tone="quiet"]:not(:disabled):hover {
+    background: color-mix(in srgb, var(--pane-fill) 60%, rgb(255 255 255 / 0.18));
+  }
+}
+
+.pane-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--pane-line);
+}
+.pane-tab {
+  min-height: 2.75rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  padding: 0 0.75rem;
+  color: var(--pane-quiet);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+.pane-tab:hover {
+  color: var(--pane-ink);
+}
+.pane-tab[aria-selected="true"] {
+  border-bottom-color: var(--pane-brand);
+  color: var(--pane-ink);
+}
+.pane-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The three tabs differ in height; the pane keeps the tallest. */
+.pane-panel {
+  min-height: 18.5rem;
+}
+
+.pane-well {
+  overflow: auto;
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--pane-well);
+  color: #cfd6e6;
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.pane-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid var(--pane-line);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+  background: var(--pane-well);
+  color: var(--pane-ink);
+  font-family: var(--font-mono);
+  /* 16 px: smaller, and iOS zooms into the field. */
+  font-size: 1rem;
+}
+.pane-input::placeholder {
+  color: var(--pane-quiet);
+  opacity: 1;
+}
+.pane-input:disabled {
+  opacity: 0.6;
+}
+@media (width >= 40rem) {
+  .pane-input {
+    font-size: 0.8125rem;
+  }
+}
+
+.pane-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  padding: 0.4375rem 0.625rem;
+}
+.pane-list > li:nth-child(odd) {
+  background: var(--pane-fill);
+}
+.pane-list > li[data-current] {
+  background: var(--pane-brand-fill);
+}
+
+/* A sheet, or a folder: two small drawings in CSS. */
+.file-icon {
+  flex: none;
+  width: 0.75rem;
+  height: 0.875rem;
+  border-radius: 1px;
+  background: var(--pane-quiet);
+}
+.file-icon[data-folder] {
+  width: 0.875rem;
+  height: 0.6875rem;
+  background: var(--pane-brand);
+  box-shadow: -0.1875rem -0.1875rem 0 -0.0625rem var(--pane-brand);
+}
+
+.progress {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--pane-fill);
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pane-brand);
+  transition: width var(--dur-ui) var(--ease-out);
+}
+
+/* One of several, as the panel's view switches are. */
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  border-radius: 0.625rem;
+  padding: 0.1875rem;
+  background: var(--pane-fill);
+}
+.segments > label > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  border-radius: 0.4375rem;
+  padding: 0 0.875rem;
+  color: var(--pane-quiet);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+.segments > label > :checked + span {
+  background: var(--pane-ground);
+  color: var(--pane-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.segments > label > :focus-visible + span {
+  outline: 2px solid var(--pane-brand);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* The notification, as the panel shows it: a block and the sheep   */
+/* ---------------------------------------------------------------- */
+.toast-corner {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.toast {
+  --fill: #f4f6fa;
+  --fill-light: #ffffff;
+  --edge: rgb(0 0 0 / 0.5);
+  --px: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem 0.5rem 0.75rem;
+  color: #10151f;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 240ms steps(3, end) both;
+  }
+}
+@keyframes toast-in {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Team: rights of a role, posts of the bot                         */
+/* ---------------------------------------------------------------- */
+.rights {
+  display: none;
+  gap: 0.375rem;
+}
+.rights > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--pane-quiet);
+}
+.rights > li[data-may] {
+  background: var(--pane-fill);
+  color: var(--pane-ink);
+}
+/* A filled square: may. An empty one: may not. */
+.right-mark {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  box-shadow: inset 0 0 0 2px var(--pane-quiet);
+}
+[data-may] > .right-mark {
+  background: var(--pane-brand);
+  box-shadow: none;
+}
+.roles:has([value="admin"]:checked) .rights[data-for="admin"],
+.roles:has([value="manager"]:checked) .rights[data-for="manager"],
+.roles:has([value="viewer"]:checked) .rights[data-for="viewer"] {
+  display: grid;
+}
+
+.post {
+  display: flex;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--pane-fill);
+}
+.post-bar {
+  flex: none;
+  width: 0.1875rem;
+  border-radius: 999px;
+  background: var(--pane-quiet);
+}
+.post-bar[data-state="running"] {
+  background: var(--pane-brand);
+}
+.post-bar[data-state="starting"] {
+  background: var(--pane-warn);
+}
+
+/* ---------------------------------------------------------------- */
+/* Nodes: two machines and a move                                   */
+/* ---------------------------------------------------------------- */
+.machine {
+  display: flex;
+  flex-direction: column;
+  --fill: var(--raised);
+  --fill-light: color-mix(in srgb, var(--raised) 86%, white);
+  --edge: rgb(0 0 0 / 0.5);
+  min-width: 0;
+  padding: 0.75rem;
+  @media (width >= 40rem) {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+}
+.machine-name {
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  line-height: 1;
+  @media (width >= 40rem) {
+    font-size: 1.875rem;
+  }
+}
+.machine .pane-quiet {
+  color: var(--quiet);
+}
+/* Two lamps: power, and work. */
+.machine-leds {
+  flex: none;
+  width: var(--px);
+  height: var(--px);
+  margin-right: calc(var(--px) * 2);
+  background: var(--signal);
+  box-shadow: calc(var(--px) * 2) 0 0 0 #e0a030;
+}
+/* Room for the server and, after a move, the copy it left behind. */
+.machine-slot {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 7rem;
+  margin-top: 0.875rem;
+  padding: 0.5rem;
+  background: rgb(0 0 0 / 0.28);
+  @media (width >= 40rem) {
+    min-height: 7.5rem;
+  }
+}
+.machine-server {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.4375rem 0.625rem;
+  box-shadow: none;
+}
+.machine-server[data-old] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--pane-quiet);
+}
+
+.target {
+  border: 1px solid var(--pane-line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--pane-well);
+}
+
+.move-steps {
+  display: grid;
+  gap: 0.3125rem;
+}
+.move-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--pane-quiet);
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.move-steps > li[data-state] {
+  color: var(--pane-ink);
+}
+.move-mark {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--pane-fill);
+}
+[data-state="now"] > .move-mark {
+  background: var(--pane-warn);
+}
+[data-state="done"] > .move-mark {
+  background: var(--pane-brand);
+}
+
+/* ---------------------------------------------------------------- */
+/* Names: the address a player types                                */
+/* ---------------------------------------------------------------- */
+.address {
+  font-size: 0.9375rem;
+  @media (width >= 40rem) {
+    font-size: 1.0625rem;
+  }
+}
+.address > span {
+  display: none;
+}
+.connect:has([value="name"]:checked) .address > [data-for="name"],
+.connect:has([value="port"]:checked) .address > [data-for="port"] {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- */
+/* Networks: the diagram                                            */
+/* ---------------------------------------------------------------- */
+.proxy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  border: 1px solid var(--pane-brand);
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--pane-brand-fill);
+}
+/* The line from the proxy down to what is behind it. */
+.wire {
+  width: 2px;
+  height: 1rem;
+  margin-left: 1.5rem;
+  background: var(--pane-line);
+}
+.network-groups {
+  display: none;
+  gap: 0.75rem;
+}
+.network:has([value="modes"]:checked) .network-groups[data-view="modes"],
+.network:has([value="nodes"]:checked) .network-groups[data-view="nodes"] {
+  display: grid;
+}
+@media (width >= 40rem) {
+  .network-groups[data-view="modes"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .network-groups[data-view="nodes"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.network-group {
+  border: 1px solid var(--pane-line);
+  border-radius: 0.625rem;
+  padding: 0.625rem;
+}
+.network-group > h3 {
+  padding: 0 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.network-group > ul {
+  display: grid;
+  gap: 0.375rem;
+}
+.service {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.4375rem;
+  padding: 0.375rem 0.5rem;
+  background: var(--pane-fill);
+}
+
+@supports not selector(:has(*)) {
+  .rights,
+  .network-groups {
+    display: grid;
+    margin-top: 0.75rem;
+  }
+  .address > span {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Imprint                                                          */
+/* ---------------------------------------------------------------- */
+.imprint {
+  display: grid;
+  gap: 2.5rem;
+  color: var(--quiet);
+}
+/* Plain headings here: the pixel face is for the page's few big lines. */
+.imprint h2 {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- */
+/* Footer                                                           */
+/* ---------------------------------------------------------------- */
+.site-footer {
+  box-shadow: inset 0 var(--px) 0 0 var(--line);
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.footer-link:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- */
+/* Less motion: nothing travels. Colours and opacity still change,  */
+/* so that every state is still told.                               */
+/* ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+
+  /* A pressed button darkens instead of going down. */
+  .cube-btn:active {
+    translate: none;
+    filter: brightness(0.9);
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, text-decoration-color !important;
+    transition-delay: 0s !important;
+  }
 }
