@@ -49,6 +49,7 @@ Everything the operator sets comes from the environment of the running server (`
 - Notifications look like the panel's (a block in the corner, with the sheep). Any part of the page raises one with `toast()` from `lib/toast.ts`; `components/site/Toaster.tsx` shows it.
 - `scripts/make-icons.mjs` draws the favicon from the pixel mark.
 - The page makes no request to anyone else: the fonts come from npm packages into the build, and there are no analytics, cookies or CDNs.
+- `scripts/make-og.mjs` draws the picture that stands beside a link to the site (`app/opengraph-image.png`). Where the site lives, for that picture and the canonical addresses, is `SITE_URL` in `lib/site.ts`.
 - Everything can be read without JavaScript (the models that answer to a click need it), used by keyboard, and watched with reduced motion (then nothing travels).
 
 ## Fonts

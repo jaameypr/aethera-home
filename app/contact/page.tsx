@@ -6,13 +6,15 @@ import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 import { stamp } from "@/lib/contact/guard";
 import { hasContactForm } from "@/lib/contact/settings";
+import { pageMetadata } from "@/lib/metadata";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/site";
 import ContactForm from "./ContactForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact — Aethera",
   description: "Write to the people behind Aethera.",
-};
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   // The settings of the running server decide whether there is a form, not those of a build.

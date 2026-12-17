@@ -4,10 +4,14 @@ import { connection } from "next/server";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 import { hasContactForm } from "@/lib/contact/settings";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Datenschutz — Aethera",
-};
+  description: "Was diese Website beim Aufruf und bei einer Nachricht an uns verarbeitet, und welche Rechte Sie haben.",
+  path: "/privacy",
+  locale: "de_DE",
+});
 
 /**
  * A setting from the running server. Those that start with PRIVACY_ name what

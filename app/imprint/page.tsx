@@ -3,10 +3,14 @@ import { connection } from "next/server";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 import { hasContactForm } from "@/lib/contact/settings";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Impressum — Aethera",
-};
+  description: "Wer diese Website betreibt und wie Sie uns erreichen.",
+  path: "/imprint",
+  locale: "de_DE",
+});
 
 export default async function ImprintPage() {
   // The running server's settings, not those of a build.
