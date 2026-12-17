@@ -1,4 +1,7 @@
-FROM node:20-alpine
+# Node 26 (LTS), pinned to one release and to the digest of its image, so that
+# a rebuild gets the same image. To update, change both together: the tag and
+# the digest the registry gives for that tag.
+FROM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3
 
 RUN apk add --no-cache git
 
