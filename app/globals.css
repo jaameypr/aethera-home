@@ -210,14 +210,15 @@
 }
 
 /* Headlines. Jersey 10 is drawn ten pixels high: at 40, 60 and 80 px one of
-   its pixels is 4, 6 and 8 px, whole numbers, and never a blurred fraction. */
+   its pixels is 4, 6 and 8 px, whole numbers, and never a blurred fraction.
+   The largest comes where a line of it fits beside the hero's pane. */
 .title-1 {
   font-size: 2.5rem;
   line-height: 0.95;
   @media (width >= 40rem) {
     font-size: 3.75rem;
   }
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
     font-size: 5rem;
   }
 }
@@ -286,6 +287,8 @@
 
 /* A strip of computed ground, repeated across the full width. */
 .seam {
+  position: relative;
+  z-index: 1;
   height: calc(var(--tile-h) * var(--px));
   background-repeat: repeat-x;
   background-position: center top;
@@ -732,8 +735,8 @@
 
 .terminal-lines {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
+  font-size: 0.75rem;
+  line-height: 1.75;
   /* Long lines fold on a narrow screen instead of running out of it; the
      spaces at a fold hang over the edge and are cut there. */
   white-space: pre-wrap;
@@ -781,7 +784,9 @@
 /* Servers: the wizard's type picker                                */
 /* ---------------------------------------------------------------- */
 .type-option {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   border: 1px solid var(--pane-line);
   border-radius: 0.625rem;
   padding: 0.625rem 0.75rem;
@@ -802,6 +807,22 @@
 .type-option:has(:focus-visible) {
   outline: 2px solid var(--pane-brand);
   outline-offset: 2px;
+}
+
+/* The slot a type lies in; its lower edge turns green when chosen. */
+.type-slot {
+  --px: 2px;
+  --fill: var(--pane-well);
+  --fill-light: var(--pane-well);
+  --edge: rgb(255 255 255 / 0.14);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.type-option:has(:checked) .type-slot {
+  --edge: var(--pane-brand);
 }
 
 .type-badge {
@@ -1047,12 +1068,16 @@
 /* ---------------------------------------------------------------- */
 /* The notification, as the panel shows it: a block and the sheep   */
 /* ---------------------------------------------------------------- */
-.toast-corner {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  z-index: 2;
+.toaster {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
+  @media (width >= 40rem) {
+    inset: auto 1.5rem 1.5rem auto;
+  }
 }
 
 .toast {
@@ -1099,17 +1124,6 @@
 .rights > li[data-may] {
   background: var(--pane-fill);
   color: var(--pane-ink);
-}
-/* A filled square: may. An empty one: may not. */
-.right-mark {
-  flex: none;
-  width: 0.625rem;
-  height: 0.625rem;
-  box-shadow: inset 0 0 0 2px var(--pane-quiet);
-}
-[data-may] > .right-mark {
-  background: var(--pane-brand);
-  box-shadow: none;
 }
 .roles:has([value="admin"]:checked) .rights[data-for="admin"],
 .roles:has([value="manager"]:checked) .rights[data-for="manager"],
@@ -1267,16 +1281,110 @@
   padding: 0.625rem 0.75rem;
   background: var(--pane-brand-fill);
 }
-/* The line from the proxy down to what is behind it. */
-.wire {
-  width: 2px;
-  height: 1rem;
-  margin-left: 1.5rem;
-  background: var(--pane-line);
-}
+/* The line from the proxy to what is behind it: a bus with a drop to each group. */
 .network-groups {
+  --wire: color-mix(in srgb, var(--pane-brand) 55%, transparent);
+  position: relative;
   display: none;
   gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.network-groups::before {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  top: -1.25rem;
+  width: 2px;
+  height: 0.625rem;
+  background: var(--wire);
+}
+.network-group {
+  position: relative;
+}
+.network-group::before {
+  content: "";
+  position: absolute;
+  left: calc(1.5rem - 1px);
+  top: calc(-0.625rem - 1px);
+  width: 2px;
+  height: 0.625rem;
+  background: var(--wire);
+}
+@media (width >= 40rem) {
+  .network-groups::after {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    /* It ends at the drop to the last group: a column's width less that drop's inset. */
+    right: calc((100% - 1.5rem) / 3 - 1.5rem - 1px);
+    top: -0.625rem;
+    height: 2px;
+    background: var(--wire);
+  }
+  .network-groups[data-view="nodes"]::after {
+    right: calc((100% - 0.75rem) / 2 - 1.5rem - 1px);
+  }
+}
+@media (width < 40rem) {
+  .network-group + .network-group::before {
+    top: calc(-0.75rem - 1px);
+    height: 0.75rem;
+  }
+}
+/* Every service has a lamp: it runs. */
+.service > :first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5rem;
+  vertical-align: 1px;
+  background: var(--pane-brand);
+}
+/* Chosen anew, the groups are set down one after the other, in two steps
+   each, and then their lamps come on down the rows. */
+@media (prefers-reduced-motion: no-preference) {
+  .network-group {
+    animation: set-down 240ms steps(2, end) both;
+  }
+  .network-group:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .network-group:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .service > :first-child::before {
+    animation: lamp-on 300ms steps(1, end) backwards;
+  }
+  .service:nth-child(2) > :first-child::before {
+    animation-delay: 100ms;
+  }
+  .service:nth-child(3) > :first-child::before {
+    animation-delay: 200ms;
+  }
+  .service:nth-child(4) > :first-child::before {
+    animation-delay: 300ms;
+  }
+  /* The picture of a type that is picked up hops once in its slot. */
+  .type-option:has(:checked) .type-slot > .pixel-art {
+    animation: pick 180ms steps(2, end);
+  }
+}
+@keyframes lamp-on {
+  from {
+    background: var(--pane-line);
+  }
+}
+@keyframes pick {
+  from {
+    translate: 0 -4px;
+  }
+}
+@keyframes set-down {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--px) * -2);
+  }
 }
 .network:has([value="modes"]:checked) .network-groups[data-view="modes"],
 .network:has([value="nodes"]:checked) .network-groups[data-view="nodes"] {
@@ -1326,6 +1434,162 @@
 }
 
 /* ---------------------------------------------------------------- */
+/* The ground as a place: grain, caves, torches                     */
+/* ---------------------------------------------------------------- */
+/* What stands in the ground may reach past the page's edge; it is cut there. */
+.world {
+  overflow-x: clip;
+}
+
+/* Each layer's own grain (the variables come with world.css). */
+.layer-soil {
+  background-image: var(--grain-soil);
+}
+.layer-stone {
+  background-image: var(--grain-stone);
+}
+.layer-stone-deep {
+  background-image: var(--grain-stone-deep);
+}
+.layer-deepslate {
+  background-image: var(--grain-deepslate);
+}
+.layer-deep {
+  background-image: var(--grain-deep);
+}
+.layer-soil,
+.layer-stone,
+.layer-stone-deep,
+.layer-deepslate,
+.layer-deep {
+  background-size: calc(64 * var(--px)) calc(64 * var(--px));
+  image-rendering: pixelated;
+}
+
+/* Words and models stand in front of what is drawn into the ground. */
+.layer {
+  position: relative;
+}
+.layer > .wrap {
+  position: relative;
+}
+
+/* Everything below the surface, and the shaft through it: a ladder down the
+   left edge, from the soil into the bedrock, where there is room for it. */
+.underground {
+  position: relative;
+}
+.shaft {
+  display: none;
+  @media (width >= 96rem) {
+    position: absolute;
+    top: 0;
+    bottom: calc(var(--px) * 20);
+    left: calc(50% - 38rem - 11rem);
+    z-index: 2;
+    display: block;
+    width: calc(16 * var(--px));
+    background-repeat: repeat-y;
+    background-size: 100% calc(48 * var(--px));
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+}
+
+/* A computed picture, shown once. */
+.tile-art {
+  width: calc(var(--tile-w) * var(--px));
+  height: calc(var(--tile-h) * var(--px));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.decor {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* A torch stands in the middle of its own light. */
+.torch {
+  width: calc(40 * var(--px));
+  height: calc(40 * var(--px));
+}
+.torch > .tile-art {
+  position: absolute;
+  inset: 0;
+}
+.torch > .pixel-art {
+  position: absolute;
+  left: calc(50% - var(--px) * 3);
+  top: calc(50% - var(--px) * 2);
+}
+
+/* ---------------------------------------------------------------- */
+/* The move: a track under the machines and the cart on it          */
+/* ---------------------------------------------------------------- */
+.track {
+  /* Drawn larger than the ground around it: this is where to look. */
+  --px: 6px;
+  position: relative;
+  height: calc(var(--px) * 12);
+  margin: 0 4px;
+}
+/* A rail on sleepers. */
+.track::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--px) * 2);
+  background:
+    linear-gradient(#8e939e, #8e939e) 0 0 / 100% var(--px) no-repeat,
+    repeating-linear-gradient(90deg, #6b4a2f 0 calc(var(--px) * 2), transparent 0 calc(var(--px) * 4)) 0 var(--px) /
+      100% var(--px) no-repeat;
+}
+/* `--at` is 0 under the left machine and 1 under the right one. A third of
+   the way takes one step of the model and goes in jumps, not in a glide;
+   where the browser can round, every jump lands on a whole art pixel. */
+@property --at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.track {
+  transition: --at 650ms steps(8, end);
+}
+.cart {
+  position: absolute;
+  bottom: calc(var(--px) * 2);
+  left: calc(25% - var(--px) * 7 + var(--at) * 50%);
+  left: round(nearest, calc(25% - var(--px) * 7 + var(--at) * 50%), var(--px));
+}
+
+/* ---------------------------------------------------------------- */
+/* Bedrock, and the chest in it                                     */
+/* ---------------------------------------------------------------- */
+.bedrock {
+  margin-top: var(--spacing-section);
+}
+.bedrock-rock {
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: calc(var(--tile-w) * var(--px)) 100%;
+}
+.treasure {
+  position: absolute;
+  right: 8%;
+  bottom: calc(var(--px) * -7);
+  z-index: 3;
+  padding: 0.5rem;
+  cursor: pointer;
+  /* Where the shaft is, the chest stands at the foot of its ladder. */
+  @media (width >= 96rem) {
+    right: auto;
+    left: -11rem;
+  }
+}
+
+/* ---------------------------------------------------------------- */
 /* Imprint                                                          */
 /* ---------------------------------------------------------------- */
 .imprint {
@@ -1347,7 +1611,8 @@
 /* Footer                                                           */
 /* ---------------------------------------------------------------- */
 .site-footer {
-  box-shadow: inset 0 var(--px) 0 0 var(--line);
+  /* Below bedrock there is nothing. */
+  --ground: #060709;
 }
 .footer-link {
   display: inline-flex;

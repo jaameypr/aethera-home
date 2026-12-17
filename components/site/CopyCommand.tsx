@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { INSTALL_COMMAND } from "@/lib/site";
+import { toast } from "@/lib/toast";
+import CommandText from "./CommandText";
 
 /** Sent on `window` when the command was copied; the sheep in the hero listens. */
 export const COPIED_EVENT = "aethera:copied";
@@ -25,17 +27,20 @@ export default function CopyCommand({ id }: { id?: string }) {
     }
     setCopied(true);
     window.dispatchEvent(new Event(COPIED_EVENT));
+    toast("Command copied");
     clearTimeout(reset.current);
     reset.current = setTimeout(() => setCopied(false), 2400);
   }
 
   return (
-    <div id={id} className="cube command flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:py-3 sm:pr-3">
+    <div id={id} className="cube command flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:py-3 sm:pr-3 lg:w-fit lg:max-w-full">
       <p className="min-w-0 flex-1">
         <span className="command-prompt" aria-hidden="true">
           ${" "}
         </span>
-        <code>{INSTALL_COMMAND}</code>
+        <code>
+          <CommandText />
+        </code>
       </p>
       <button type="button" onClick={copy} className="cube-btn shrink-0 font-sans" data-size="small">
         <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>

@@ -1,7 +1,12 @@
+import { TypeIcon } from "@/components/pixel/props";
+import { Art, Decor } from "@/components/pixel/Scenery";
+
 /**
  * The first step of the panel's "create server" wizard, rebuilt: its ten
  * types in its three groups, with the panel's own descriptions. Choosing one
- * shows what the wizard asks next. Radio buttons and CSS; no script.
+ * shows what the wizard asks next. Radio buttons and CSS; no script. The
+ * small pictures are the page's own: each shows what the type's name says
+ * (a sheet of paper, a tap, an anvil), not the project's logo.
  */
 
 const groups = [
@@ -63,11 +68,16 @@ function TypePicker() {
                   defaultChecked={type.id === "paper"}
                   className="sr-only"
                 />
-                <span className="flex items-center gap-2 font-medium">
-                  {type.label}
-                  {"recommended" in type && <span className="type-badge">Recommended</span>}
+                <span className="type-slot cube" aria-hidden="true">
+                  <TypeIcon type={type.id} className="[--px:3px]" />
                 </span>
-                <span className="pane-quiet mt-0.5 block text-xs">{type.text}</span>
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-x-2 font-medium">
+                    {type.label}
+                    {"recommended" in type && <span className="type-badge">Recommended</span>}
+                  </span>
+                  <span className="pane-quiet mt-0.5 block text-xs">{type.text}</span>
+                </span>
               </label>
             ))}
           </div>
@@ -86,6 +96,9 @@ function TypePicker() {
 export default function Servers() {
   return (
     <section id="servers" className="layer layer-stone py-section" aria-labelledby="servers-title">
+      <Decor className="right-[5%] top-[56%] hidden 2xl:block">
+        <Art tile="pocket-copper" />
+      </Decor>
       {/* On a narrow screen the picker comes before the facts; on a wide one it stands beside both. */}
       <div className="wrap grid gap-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-8">
         <div className="lg:col-span-5">

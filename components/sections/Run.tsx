@@ -1,3 +1,4 @@
+import { Art, Decor, Torch } from "@/components/pixel/Scenery";
 import ServerPane from "./ServerPane";
 
 const more = [
@@ -10,6 +11,10 @@ const more = [
 export default function Run() {
   return (
     <section id="run" className="layer layer-stone-deep py-section" aria-labelledby="run-title">
+      <Torch ground="stone-deep" className="right-[12%] top-32 hidden lg:block" />
+      <Decor className="right-[4%] top-[62%] hidden 2xl:block">
+        <Art tile="pocket-iron" />
+      </Decor>
       <div className="wrap">
         <h2 id="run-title" className="title-2 max-w-3xl">
           Start it, talk to it, back it up.

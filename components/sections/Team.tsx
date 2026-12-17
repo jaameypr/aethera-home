@@ -1,3 +1,5 @@
+import { Key } from "@/components/pixel/props";
+import { Art, Decor, Torch } from "@/components/pixel/Scenery";
 import Approve from "./Approve";
 
 /**
@@ -42,7 +44,7 @@ function Roles() {
           <ul key={role.id} className="rights" data-for={role.id}>
             {rights.map((right, i) => (
               <li key={right} data-may={role.may[i] ? "" : undefined}>
-                <span className="right-mark" aria-hidden="true" />
+                <Key held={role.may[i]} className="[--px:3px]" />
                 <span>
                   <span className="sr-only">{role.may[i] ? "May: " : "May not: "}</span>
                   {right}
@@ -95,6 +97,10 @@ function Channel() {
 export default function Team() {
   return (
     <section id="team" className="layer layer-stone-deep pb-section" aria-labelledby="team-title">
+      <Decor className="right-[6%] top-28 hidden lg:block">
+        <Art tile="cave-dry" />
+      </Decor>
+      <Torch ground="stone-deep" className="right-[27%] top-14 hidden xl:block" />
       <div className="wrap">
         <div className="rule" aria-hidden="true" />
         <h2 id="team-title" className="title-2 max-w-3xl pt-section">

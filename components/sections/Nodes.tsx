@@ -1,4 +1,5 @@
 import MoveDemo from "./MoveDemo";
+import { Art, Decor, Torch } from "@/components/pixel/Scenery";
 import { NODES_DOCS_URL } from "@/lib/site";
 
 const facts = [
@@ -23,6 +24,10 @@ const facts = [
 export default function Nodes() {
   return (
     <section id="nodes" className="layer layer-deepslate py-section" aria-labelledby="nodes-title">
+      <Torch ground="deepslate" className="right-[9%] top-14 hidden lg:block" />
+      <Decor className="right-[5%] top-[58%] hidden 2xl:block">
+        <Art tile="pocket-gold" />
+      </Decor>
       <div className="wrap">
         <h2 id="nodes-title" className="title-2 max-w-3xl">
           One machine is full? Add another.

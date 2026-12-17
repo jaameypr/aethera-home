@@ -1,3 +1,5 @@
+import { Crystals } from "@/components/pixel/props";
+import { Art, Decor } from "@/components/pixel/Scenery";
 import { NETWORKS_DOCS_URL } from "@/lib/site";
 
 /**
@@ -64,7 +66,6 @@ function Diagram() {
           <span className="font-medium">proxy-1</span>
           <span className="pane-quiet text-xs">Players join here</span>
         </div>
-        <div className="wire" aria-hidden="true" />
 
         <div className="network-groups" data-view="modes">
           {modes.map((mode) => (
@@ -123,6 +124,13 @@ const facts = [
 export default function Networks() {
   return (
     <section id="networks" className="layer layer-deep py-section" aria-labelledby="networks-title">
+      <Decor className="right-[9%] top-28 hidden items-end gap-6 lg:flex">
+        <Crystals className="[--px:6px]" />
+        <Crystals className="[--px:4px]" />
+      </Decor>
+      <Decor className="right-[4%] top-[64%] hidden 2xl:block">
+        <Art tile="pocket-ice" />
+      </Decor>
       <div className="wrap">
         <h2 id="networks-title" className="title-2 max-w-3xl">
           More than one server: a whole network.

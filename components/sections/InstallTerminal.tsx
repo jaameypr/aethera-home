@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { INSTALL_COMMAND } from "@/lib/site";
+import CommandText from "@/components/site/CommandText";
 
 /**
  * The installer's output (install.sh, shortened but in its own words), and
@@ -24,7 +24,7 @@ const LINES: readonly { at: number; step: 1 | 2 | 3; text: ReactNode }[] = [
     text: (
       <>
         <span className="command-prompt">$ </span>
-        {INSTALL_COMMAND}
+        <CommandText />
       </>
     ),
   },

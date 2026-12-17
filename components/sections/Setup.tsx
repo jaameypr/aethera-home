@@ -1,9 +1,13 @@
+import { Art, Decor } from "@/components/pixel/Scenery";
 import InstallTerminal from "./InstallTerminal";
 import { MANUAL_INSTALL_URL } from "@/lib/site";
 
 export default function Setup() {
   return (
     <section id="setup" className="layer layer-soil py-section" aria-labelledby="setup-title">
+      <Decor className="right-[7%] top-24 hidden xl:block">
+        <Art tile="cave-burrow" />
+      </Decor>
       <div className="wrap">
         <h2 id="setup-title" className="title-2 max-w-3xl">
           From an empty machine to a running panel.

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Seam } from "@/components/pixel/Seam";
 import { Cloud, Sheep, Sun, Tree } from "@/components/pixel/sprites";
-import { SURFACE_SKY, ditherStrip, surfaceTile } from "@/components/pixel/strata";
+import { SURFACE_SKY, ditherStrip } from "@/components/pixel/strata";
 import CopyCommand from "@/components/site/CopyCommand";
 import HopOnCopy from "@/components/site/HopOnCopy";
 import { GITHUB_URL, INSTALL_SCRIPT_URL } from "@/lib/site";
@@ -72,8 +72,6 @@ function skyStyle(): CSSProperties {
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default function Hero() {
-  const surface = surfaceTile();
-
   return (
     <section className="layer layer-sky hero" style={skyStyle()} aria-labelledby="hero-title">
       <div className="hero-sky" aria-hidden="true">
@@ -82,36 +80,35 @@ export default function Hero() {
         <Cloud shape="small" className="cloud right-[-3%] top-36 [--drift:12] lg:top-56" />
       </div>
 
-      <div className="wrap relative pb-16 pt-12 sm:pt-20 lg:pb-24 lg:pt-24">
-        <h1 id="hero-title" className="enter title-1" style={step(0)}>
-          <span className="block">Your Minecraft servers.</span> <span className="block">One command away.</span>
-        </h1>
+      {/* Narrow: headline, lead, command, pane. Wide: the pane beside headline and lead, the command below on one line. */}
+      <div className="wrap relative grid gap-y-8 pb-16 pt-12 sm:pt-20 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-10 lg:pb-24 lg:pt-24">
+        <div className="lg:col-span-8">
+          <h1 id="hero-title" className="enter title-1" style={step(0)}>
+            <span className="block">Your Minecraft servers.</span> <span className="block">One command away.</span>
+          </h1>
+          <p className="enter mt-8 max-w-(--container-prose) text-lead text-quiet lg:mt-10" style={step(1)}>
+            Aethera is a free, open-source panel that you host yourself. Install it with one line, then create, run
+            and share your servers from the browser.
+          </p>
+        </div>
 
-        <div className="mt-8 grid gap-12 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="lg:col-span-8">
-            <p className="enter max-w-(--container-prose) text-lead text-quiet" style={step(1)}>
-              Aethera is a free, open-source panel that you host yourself. Install it with one line, then create, run
-              and share your servers from the browser.
-            </p>
-            <div className="enter mt-8 max-w-3xl" style={step(2)}>
-              <CopyCommand />
-              <p className="mt-3 px-1 text-small text-quiet">
-                Needs Docker with Compose v2.{" "}
-                <a href={INSTALL_SCRIPT_URL} className="text-link" rel="noopener noreferrer" target="_blank">
-                  Read the script first
-                </a>{" "}
-                or{" "}
-                <a href={GITHUB_URL} className="text-link" rel="noopener noreferrer" target="_blank">
-                  see the source on GitHub
-                </a>
-                .
-              </p>
-            </div>
-          </div>
+        <div className="enter lg:col-span-12 lg:row-start-2" style={step(2)}>
+          <CopyCommand />
+          <p className="mt-3 px-1 text-small text-quiet">
+            Needs Docker with Compose v2.{" "}
+            <a href={INSTALL_SCRIPT_URL} className="text-link" rel="noopener noreferrer" target="_blank">
+              Read the script first
+            </a>{" "}
+            or{" "}
+            <a href={GITHUB_URL} className="text-link" rel="noopener noreferrer" target="_blank">
+              see the source on GitHub
+            </a>
+            .
+          </p>
+        </div>
 
-          <div className="flex justify-center lg:col-span-4 lg:justify-end">
-            <ServerList />
-          </div>
+        <div className="flex justify-center pt-4 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:items-end lg:justify-end lg:pt-0">
+          <ServerList />
         </div>
       </div>
 
@@ -123,7 +120,7 @@ export default function Hero() {
           <Sheep />
         </HopOnCopy>
         <Tree className="stands right-[9%] lg:right-[16%]" />
-        <Seam tile={surface} />
+        <Seam tile="surface" />
       </div>
     </section>
   );

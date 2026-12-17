@@ -198,8 +198,10 @@ export function surfaceTile(): TileImage {
 interface Ore {
   /** The stone's colour. */
   color: string;
-  /** How many veins lie in one tile. */
+  /** How many veins lie in 128 art pixels of the band. */
   veins: number;
+  /** A pocket worth stopping at: a dozen and more stones close together, not three. */
+  rich?: boolean;
 }
 
 interface SeamOptions {
@@ -219,7 +221,8 @@ interface SeamOptions {
  * rougher towards it and flat again towards the sections they belong to.
  */
 export function seamTile({ above, below, height, seed, texture = "grain", ores = [] }: SeamOptions): TileImage {
-  const width = 128;
+  // Wide enough that a screen shows a band two times at most before it repeats.
+  const width = 256;
   const tile = new Tile(width, height, above);
   const rand = random(seed);
   const middle = Math.floor(height * 0.42);
@@ -270,9 +273,21 @@ export function seamTile({ above, below, height, seed, texture = "grain", ores =
 
   // Ore: small veins in the lower layer, each with one bright pixel.
   for (const ore of ores) {
-    for (let i = 0; i < ore.veins; i += 1) {
+    for (let i = 0; i < (ore.veins * width) / 128; i += 1) {
       const x = Math.floor(rand() * width);
       const y = middle + 4 + Math.floor(rand() * Math.max(1, height - middle - 8));
+      if (ore.rich) {
+        const stones = 14 + Math.floor(rand() * 8);
+        for (let k = 0; k < stones; k += 1) {
+          // Two rolls added: most stones lie near the middle of the pocket.
+          const px = x + Math.round((rand() + rand() - 1) * 5);
+          const py = Math.max(middle + 3, Math.min(height - 2, y + Math.round((rand() + rand() - 1) * 3)));
+          const tone = k % 4 === 0 ? shade(ore.color, 0.4) : k % 3 === 0 ? shade(ore.color, -0.3) : ore.color;
+          tile.set(px, py, tone);
+          if (k % 2 === 0) tile.set(px + 1, py, tone);
+        }
+        continue;
+      }
       const shape = [
         [0, 0],
         [1, 0],
@@ -300,6 +315,225 @@ export function ditherStrip(above: string, below: string): TileImage {
     for (let x = 0; x < width; x += 1) {
       if (bayer(x, y) < (y + 0.5) / height) tile.set(x, y, below);
     }
+  }
+  return image(tile);
+}
+
+/* ------------------------------------------------------------------ */
+/* Below the surface: what makes each layer a place                    */
+/* ------------------------------------------------------------------ */
+
+/** `a` moved towards `b` by `t` (0 to 1). */
+export function mix(a: string, b: string, t: number): string {
+  const channels = [1, 3, 5].map((i) => {
+    const from = Number.parseInt(a.slice(i, i + 2), 16);
+    const to = Number.parseInt(b.slice(i, i + 2), 16);
+    return Math.round(from + (to - from) * t)
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
+/**
+ * A layer's own grain, to lie behind a whole section: sparse marks one tone
+ * off the ground and nothing in between, faint enough for text to stand on.
+ * Earth is specks and pebbles, stone the corners of blocks, slate long level
+ * strokes.
+ */
+export function grainTile(ground: string, kind: "soil" | "stone" | "slate" | "deep", seed: number): TileImage {
+  const size = 64;
+  const tile = new Tile(size, size, null);
+  const rand = random(seed);
+  const light = shade(ground, 0.07);
+  const dark = shade(ground, -0.3);
+  const at = () => Math.floor(rand() * size);
+
+  const marks = kind === "soil" ? 150 : kind === "deep" ? 70 : 110;
+  for (let i = 0; i < marks; i += 1) {
+    const x = at();
+    const y = at();
+    const tone = rand() < 0.45 ? light : dark;
+    if (kind === "soil") {
+      tile.set(x, y, tone);
+      if (rand() < 0.25) tile.set(x + 1, y + (rand() < 0.5 ? 0 : 1), tone);
+    } else if (kind === "stone") {
+      const length = 2 + Math.floor(rand() * 3);
+      for (let k = 0; k < length; k += 1) tile.set(x + k, y, tone);
+      if (rand() < 0.5) tile.set(x, y + 1, tone);
+    } else {
+      const length = (kind === "slate" ? 4 : 2) + Math.floor(rand() * 5);
+      for (let k = 0; k < length; k += 1) tile.set(x + k, y, tone);
+    }
+  }
+
+  if (kind === "soil") {
+    for (let i = 0; i < 6; i += 1) {
+      const x = at();
+      const y = at();
+      tile.set(x, y, shade(ground, 0.3));
+      tile.set(x + 1, y, shade(ground, 0.2));
+      tile.set(x, y + 1, shade(ground, 0.12));
+    }
+  }
+  if (kind === "deep") {
+    for (let i = 0; i < 5; i += 1) tile.set(at(), at(), mix(ground, "#7fd9e6", 0.35));
+  }
+  return image(tile);
+}
+
+/** The light around a torch: a disc that thins out in ordered dither, brighter close to the flame. */
+export function glowTile(radius: number, ground: string): TileImage {
+  const size = radius * 2;
+  const tile = new Tile(size, size, null);
+  const inner = mix(ground, "#ffb347", 0.34);
+  const outer = mix(ground, "#ffb347", 0.15);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const distance = Math.hypot(x + 0.5 - radius, y + 0.5 - radius) / radius;
+      if (distance >= 1) continue;
+      if (bayer(x, y) < (1 - distance) ** 1.3 * 1.15) tile.set(x, y, distance < 0.42 ? inner : outer);
+    }
+  }
+  return image(tile);
+}
+
+interface CaveOptions {
+  /** Art pixels. */
+  width: number;
+  height: number;
+  seed: number;
+  /** The rock the cave is in. */
+  rock: string;
+  /** What stands on its floor. */
+  pool?: "water" | "lava";
+  /** Roots from above instead of stone teeth. */
+  roots?: boolean;
+}
+
+/**
+ * A cave seen from the side: a dark opening with a ragged ceiling, teeth of
+ * stone (or roots) hanging from it, and water or lava on its floor.
+ */
+export function caveTile({ width, height, seed, rock, pool, roots = false }: CaveOptions): TileImage {
+  const tile = new Tile(width, height, null);
+  const rand = random(seed);
+  const dark = shade(rock, -0.58);
+  const darker = shade(rock, -0.8);
+  const centre = height / 2;
+  const wobble = wanderingLine(width, rand, 1.7);
+  const top: number[] = [];
+  const floor: number[] = [];
+
+  for (let x = 0; x < width; x += 1) {
+    const t = (x + 0.5 - width / 2) / (width / 2);
+    const half = Math.sqrt(Math.max(0, 1 - t * t)) * (height / 2 - 2);
+    const open = half >= 1;
+    // The floor is flatter than the ceiling.
+    top.push(open ? Math.round(centre - half + wobble[x]) : -1);
+    floor.push(open ? Math.round(centre + half * 0.6 + wobble[(x + 9) % width] * 0.4) : -1);
+  }
+
+  for (let x = 0; x < width; x += 1) {
+    if (top[x] < 0) continue;
+    for (let y = top[x]; y <= floor[x]; y += 1) {
+      tile.set(x, y, Math.min(y - top[x], floor[x] - y) > 2 ? darker : dark);
+    }
+    if (top[x] > 0) tile.set(x, top[x] - 1, shade(rock, 0.12));
+    tile.set(x, floor[x] + 1, shade(rock, -0.3));
+  }
+
+  const hanging = roots ? "#7d5a38" : shade(rock, 0.08);
+  for (let i = 0; i < width / 6; i += 1) {
+    const x = 3 + Math.floor(rand() * (width - 6));
+    if (top[x] < 0) continue;
+    const length = Math.min(floor[x] - top[x] - 4, 2 + Math.floor(rand() * (roots ? 8 : 4)));
+    let dx = 0;
+    for (let k = 0; k < length; k += 1) {
+      if (roots && k > 1 && rand() < 0.3) dx += rand() < 0.5 ? -1 : 1;
+      tile.set(x + dx, top[x] + k, hanging);
+    }
+    if (!roots && length > 2) tile.set(x + 1, top[x], hanging);
+  }
+
+  if (pool) {
+    const [surface, body, spark] =
+      pool === "water" ? ["#6aa6e8", "#2f62b3", "#a9d0f7"] : ["#f7a63a", "#d9541f", "#ffd97a"];
+    const level = Math.round(centre + (height / 2 - 2) * 0.6) - 3;
+    for (let x = 0; x < width; x += 1) {
+      if (top[x] < 0) continue;
+      for (let y = Math.max(level, top[x] + 1); y <= floor[x]; y += 1) {
+        tile.set(x, y, y === level ? (rand() < 0.18 ? spark : surface) : body);
+      }
+      if (pool !== "lava") continue;
+      // Lava lights the air above it.
+      for (let y = Math.max(top[x] + 1, level - 6); y < level; y += 1) {
+        if (bayer(x, y) < (1 - (level - y) / 7) * 0.6) tile.set(x, y, mix(darker, "#ff7a2e", 0.4));
+      }
+    }
+  }
+  return image(tile);
+}
+
+/**
+ * Bedrock: blocks of two by two art pixels in four greys, thrown at random,
+ * with a ragged upper edge. Where the page ends.
+ */
+export function bedrockTile(seed = 97): TileImage {
+  const width = 128;
+  const height = 26;
+  const tile = new Tile(width, height, null);
+  const rand = random(seed);
+  const tones = ["#16171d", "#262830", "#393c48", "#565a69"];
+  const line = wanderingLine(width, rand, 2);
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      const roll = rand();
+      if (y < 4 + line[x]) continue;
+      const tone = tones[roll < 0.34 ? 0 : roll < 0.66 ? 1 : roll < 0.9 ? 2 : 3];
+      for (let i = 0; i < 4; i += 1) tile.set(x + (i % 2), y + (i >> 1), tone);
+    }
+  }
+  return image(tile);
+}
+
+/** A pocket of ore by itself, for the rock beside a section. */
+export function pocketTile(color: string, seed: number): TileImage {
+  const width = 22;
+  const height = 14;
+  const tile = new Tile(width, height, null);
+  const rand = random(seed);
+  for (let k = 0; k < 34; k += 1) {
+    const x = Math.max(0, Math.min(width - 2, Math.round(width / 2 + (rand() + rand() - 1) * 9)));
+    const y = Math.max(0, Math.min(height - 2, Math.round(height / 2 + (rand() + rand() - 1) * 5.5)));
+    const tone = k % 4 === 0 ? shade(color, 0.4) : k % 3 === 0 ? shade(color, -0.3) : color;
+    tile.set(x, y, tone);
+    if (k % 2 === 0) tile.set(x + 1, y, tone);
+    if (k % 5 === 0) tile.set(x, y + 1, tone);
+  }
+  return image(tile);
+}
+
+/**
+ * The shaft the page is dug along: dark, ragged at both sides, a ladder in
+ * it. One piece of it; the stylesheet repeats it downwards.
+ */
+export function shaftTile(seed = 71): TileImage {
+  const width = 16;
+  const height = 48;
+  const tile = new Tile(width, height, null);
+  const rand = random(seed);
+  let left = 2;
+  let right = 13;
+  for (let y = 0; y < height; y += 1) {
+    if (y % 3 === 0) {
+      left = 1 + Math.floor(rand() * 2);
+      right = 13 + Math.floor(rand() * 2);
+    }
+    for (let x = left; x <= right; x += 1) tile.set(x, y, "#08090c");
+    tile.set(5, y, "#6b4a2f");
+    tile.set(10, y, "#6b4a2f");
+    if (y % 4 === 1) for (let x = 6; x < 10; x += 1) tile.set(x, y, "#8f6a44");
   }
   return image(tile);
 }

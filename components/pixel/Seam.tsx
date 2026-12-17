@@ -1,22 +1,16 @@
-import type { CSSProperties } from "react";
-import type { TileImage } from "./strata";
+import type { ReactNode } from "react";
+import type { TileName } from "./world";
 
 /**
  * A strip of computed ground across the full width: the surface, or the band
- * where one layer turns into the next. Decoration.
+ * where one layer turns into the next. Decoration. What is given to it as
+ * children stands in that band (caves, torches) and may reach into the
+ * padding of the sections above and below.
  */
-export function Seam({ tile, className }: { tile: TileImage; className?: string }) {
+export function Seam({ tile, className, children }: { tile: TileName; className?: string; children?: ReactNode }) {
   return (
-    <div
-      aria-hidden="true"
-      className={`seam ${className ?? ""}`}
-      style={
-        {
-          "--tile-w": tile.width,
-          "--tile-h": tile.height,
-          backgroundImage: `url(${tile.src})`,
-        } as CSSProperties
-      }
-    />
+    <div aria-hidden="true" className={`seam t-${tile} ${className ?? ""}`}>
+      {children}
+    </div>
   );
 }

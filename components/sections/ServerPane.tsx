@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Sheep } from "@/components/pixel/sprites";
+import { toast } from "@/lib/toast";
 
 /**
  * A server's page in the panel, rebuilt with example data: start it and the
  * console fills, the badge turns, and the panel's own notification comes up
- * ("Server is online", with the sheep that hops in the panel too). Files and
+ * ("Server is online", with the sheep that hops in the panel too; the page's
+ * Toaster shows it). Files and
  * backups are the two tabs beside it.
  *
  * Nothing here talks to a server: it is a model that shows how the real one
@@ -69,7 +70,6 @@ export default function ServerPane() {
   const [status, setStatus] = useState<Status>("stopped");
   const [lines, setLines] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("Console");
-  const [toast, setToast] = useState(0);
   const [command, setCommand] = useState("");
   const [backups, setBackups] = useState(FIRST_BACKUPS);
   const [progress, setProgress] = useState<number | null>(null);
@@ -97,23 +97,15 @@ export default function ServerPane() {
     START_LINES.forEach((line, i) => later(350 + i * 550, () => print(line)));
     later(350 + START_LINES.length * 550, () => {
       setStatus("running");
-      setToast((n) => n + 1);
+      toast("Server is online");
     });
   }
 
   function stop() {
     setStatus("stopping");
-    setToast(0);
     STOP_LINES.forEach((line, i) => later(250 + i * 450, () => print(line)));
     later(250 + STOP_LINES.length * 450, () => setStatus("stopped"));
   }
-
-  // The notification leaves by itself, like the panel's.
-  useEffect(() => {
-    if (toast === 0) return;
-    const timer = setTimeout(() => setToast(0), 5000);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   function send(event: FormEvent) {
     event.preventDefault();
@@ -129,6 +121,7 @@ export default function ServerPane() {
     const done = () => {
       setProgress(null);
       setBackups((all) => [{ id: all.length + 1, title: "Full Backup", parts: "world, config, plugins", size: "413 MB" }, ...all]);
+      toast("Backup created");
     };
     if (reducedMotion()) {
       setProgress(100);
@@ -278,15 +271,6 @@ export default function ServerPane() {
             </>
           )}
         </div>
-      </div>
-
-      <div className="toast-corner" aria-live="polite">
-        {toast > 0 && (
-          <div key={toast} className="toast cube" data-hop="">
-            <Sheep className="[--px:2px]" />
-            <span>Server is online</span>
-          </div>
-        )}
       </div>
     </div>
   );

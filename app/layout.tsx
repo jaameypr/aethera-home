@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import Toaster from "@/components/site/Toaster";
 import "./globals.css";
 
 /**
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to the content
         </a>
         {children}
+        <Toaster />
       </body>
     </html>
   );
