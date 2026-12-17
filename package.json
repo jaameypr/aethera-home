@@ -12,10 +12,10 @@
   "dependencies": {
     "@fontsource/jersey-10": "^5.3.1",
     "geist": "^1.10.0",
-    "next": "16.2.3",
+    "next": "16.5.3",
     "nodemailer": "10.6.7",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -23,7 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.3",
+    "eslint-config-next": "16.5.3",
     "smtp-server": "3.22.0",
     "tailwindcss": "^4",
     "typescript": "^5"
